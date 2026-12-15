@@ -20,50 +20,68 @@ with an LLM-based router after the baseline works.
 
 ## Requirements
 
-- Windows 11
-- Python 3.11 or 3.12
-- Node.js 20+
-- VS Code
-- Gemini API key
-- Internet connection for Gemini and the first FastEmbed model download
+- Windows 10/11 with PowerShell
+- Git
+- Python 3.11 or newer
+- Node.js 20 or newer
+- A Gemini API key
+- Internet access for package installation, Gemini, and the first embedding-model download
 
-## 1. Backend setup (PowerShell)
+## Share the project and run it on another Windows laptop
 
-Open PowerShell in the `backend` directory:
+Share this repository link with collaborators:
+https://github.com/Anbhishek/Multi-Agent-Model
+
+This is a **source-code link**, not a hosted application URL. Each laptop runs its own local
+instance and stores its own accounts, conversations, and documents; this setup does not sync data
+between laptops. Every installer must provide their own Gemini API key.
+
+### Requirements
+
+- Git
+- Python 3.11 or newer
+- Node.js 20 or newer
+- A Gemini API key from https://aistudio.google.com/apikey
+
+### Install and start
+
+Open PowerShell and run:
 
 ```powershell
-py -3.12 -m venv .venv
+git clone https://github.com/Anbhishek/Multi-Agent-Model.git
+Set-Location .\Multi-Agent-Model\ai-brain-v1
 Set-ExecutionPolicy -Scope Process Bypass
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
+.\setup.ps1
+.\start.ps1
 ```
 
-Open `backend/.env` and add your Gemini API key.
+`setup.ps1` creates the Python environment, installs backend and frontend packages, and securely
+prompts for that laptop's Gemini API key and admin passcode. Secrets are written only to
+`backend/.env`, which is ignored by Git. `start.ps1` opens separate backend and frontend terminals
+and launches the browser at http://127.0.0.1:5173. Keep both terminals open while using the app;
+close them to stop it. On first use, the local embedding model may also need to download.
 
-Start the API:
+Create a User account on the sign-in page. Admin sign-in uses the passcode entered during setup.
+To start again later, open PowerShell in `Multi-Agent-Model\ai-brain-v1` and run `.\start.ps1`.
+
+The backend health endpoint is http://127.0.0.1:8000/health and API docs are at
+http://127.0.0.1:8000/docs.
+
+### Manual start (optional)
+
+In one PowerShell window, from `ai-brain-v1\backend`, run:
 
 ```powershell
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API docs: http://127.0.0.1:8000/docs
-Health: http://127.0.0.1:8000/health
-
-Keep this backend terminal running while using the frontend. If sign-in says it cannot reach the API,
-open a terminal in `backend`, activate `.venv`, and run `uvicorn app.main:app --reload`.
-
-## 2. Frontend setup
-
-Open a second terminal in `frontend`:
+In a second window, from `ai-brain-v1\frontend`, run:
 
 ```powershell
-npm install
-npm run dev
+npm run dev -- --host 127.0.0.1
 ```
 
-Open the Vite URL, normally http://localhost:5173.
+Then open http://127.0.0.1:5173.
 
 ## 3. First test
 
